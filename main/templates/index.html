@@ -2,37 +2,157 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/index.css">
-    <title>Главная</title>
+    <title>Main</title>
     <style>
-        .active-voting
+        *
         {
-            width: 1250px;
-            height: 500px;
+            outline: 0;
 
-            padding: 20px;
-
-            background-color: purple;
-            border-radius: 10px;
-
-            margin: 10px auto 10px auto;
-        }
-
-        .active-voting h1
-        {
-            margin: 0;
+            font-family: sans-serif;
             color: white;
+
+            margin: 0;
         }
 
         .container
         {
             width: 100%;
+
+            margin: 0;
+
+            color: white;
+            font-family: sans-serif;
+
+            background-color: #B5FFE1;
+        }
+
+        .header-voting
+        {
+            width: 98.7%;
+            height: 100px;
+
+            margin: 10px auto 0 auto;
+            padding: 10px 0 0 10px;
+
+            border-radius: 10px;
+
+            background-color: #93E5AB;
+        }
+
+        .header-voting h1
+        {
+            margin 0;
+        }
+
+        .active-voting
+        {
+            width: 1250px;
+
+            padding: 20px;
+
+            transition: 0.5s;
+            box-shadow: 0px 7px 15px 0px rgba(34, 60, 80, 0.2);
+
+            transform: translateY(0);
+
+            background-color: #4E878C;
+            border-radius: 10px;
+
+            margin: 10px auto 10px auto;
+        }
+
+        .active-voting:hover
+        {
+            box-shadow: 0px 3px 15px 0px rgba(34, 60, 80, 0.2);
+            transform: translateY(2px);
+        }
+
+        input[type="checkbox"]
+        {
+            accent-color: #B5FFE1;
+        }
+
+        input[type="submit"]
+        {
+            width: 100%;
+            height: 30px;
+
+            border: 0;
+            border-radius: 10px;
+
+            transition: 0.5s;
+
+            transform: translateY(0);
+
+            cursor: pointer;
+
+            background-color: #93E5AB;
+            box-shadow: 0px 7px 15px 0px rgba(34, 60, 80, 0.2);
+        }
+
+        input[type="submit"]:hover
+        {
+            transform: translateY(2px);
+        }
+
+        .voting-header
+        {
+            margin-bottom: 10px;
+        }
+
+        form input[type="checkbox"]
+        {
+            width: 20px;
+            height: 20px;
+        }
+
+        form div
+        {
+            margin: 10px 0 10px 0;
         }
     </style>
 </head>
 <body class="container">
-    <div class="active-voting">
-        <h1>Голосование</h1>
-    </div>
+    <header class="header-voting">
+        <h1>Main title</h1>
+    </header>
+
+    <section class="active-voting">
+        <header class="voting-header">
+            <h1>Title</h1>
+        </header>
+
+        <main>
+            <p>Label</p>
+
+            <form>
+                <section>
+                    <div>
+                        <input type="checkbox" name="v1" id="v1">
+                        <label for="v1">1</label>
+                    </div>
+
+                    <div>
+                        <input type="checkbox" name="v2" id="v2">
+                        <label for="v2">2</label>
+                    </div>
+
+                    <div>
+                        <input type="checkbox" name="v3" id="v3">
+                        <label for="v3">3</label>
+                    </div>
+
+                    <div>
+                        <input type="checkbox" name="v4" id="v4">
+                        <label for="v4">4</label>
+                    </div>
+                </section>
+
+                <input type="submit" value="Send">
+            </form>
+        </main>
+    </section>
 </body>
 </html>
