@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+{% load static %}
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'main.css' %}"></link>
+    <link rel="stylesheet" href="{% static 'base.css' %}"></link>
+
+    {% block additional_static %}
+    {% endblock additional_static %}
+    
+    <title>Main</title>
+</head>
+<body class="container">
+    <header class="header-voting">
+        <a href="{% url 'index' %}"><h1>Baldur's Gleb 4</h1></a>
+
+        {% if not authenticated %}
+            <a href="{% url 'get_login_page' %}"><button class="login_button" >Войти</button></a>
+            <a href="{% url 'get_register_page' %}"><button class="register_button">Зарегистрироваться</button></a>
+        {% else %}
+            <a href="{% url 'logout' %}"><button class="logout_button">Выйти</button></a>
+            <!-- <form method="post" action="logout">
+                {% csrf_token %}
+
+                <input type="submit" value="Выйти" class="logout_button">
+            </form> -->
+        {% endif %}
+    </header>
+
+    {% block content %}
+    {% endblock content %}
+</body>
+</html>

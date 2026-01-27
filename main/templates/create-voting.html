@@ -1,185 +1,55 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Main</title>
-    <style>
-        *
-        {
-            outline: 0;
+{% extends "base.html" %}
+{% load static %}
 
-            font-family: sans-serif;
-            color: white;
+{% block additional_static %}
 
-            margin: 0;
-        }
+<link rel="stylesheet" href="{% static 'create-voting.css' %}"></link>
 
-        .container
-        {
-            width: 100%;
+{% endblock additional_static %}
 
-            margin: 0;
+{% block content %}
 
-            color: white;
-            font-family: sans-serif;
+<section class="active-voting">
+    <form method="post" action="create-voting">
+        {% csrf_token %}
 
-            background-color: #2E2E2D;
-        }
+        <header class="voting-header">
+            <input type="text" class="title-input" placeholder="Заголовок">
+        </header>
 
-        .header-voting
-        {
-            width: 98.7%;
-            height: 100px;
+        <main class="vars">
+            <input type="text" class="label-input" placeholder="Надпись">
 
-            margin: 10px auto 0 auto;
-            padding: 10px 0 0 10px;
+            <section>
+                <div>
+                    <input type="checkbox" name="v1" id="v1">
+                    <label for="v1">1</label>
+                </div>
 
-            border-radius: 10px;
+                <div>
+                    <input type="checkbox" name="v2" id="v2">
+                    <label for="v2">2</label>
+                </div>
 
-            background-color: #545353;
-        }
+                <div>
+                    <input type="checkbox" name="v3" id="v3">
+                    <label for="v3">3</label>
+                </div>
 
-        .header-voting h1
-        {
-            margin 0;
-        }
+                <div>
+                    <input type="checkbox" name="v4" id="v4">
+                    <label for="v4">4</label>
+                </div>
+            </section>
 
-        .active-voting
-        {
-            width: 1250px;
+            <input type="text" class="var-input" placeholder="Введите вариант">
 
-            padding: 20px;
+            <button class="add-var">Добавить вариант</button>
 
-            transition: 0.5s;
-            box-shadow: 0px 7px 15px 0px rgba(34, 60, 80, 0.2);
+            <input type="submit" value="Send" class="send-button">
+        </main>
 
-            transform: translateY(0);
+    </form>
+</section>
 
-            background-color: #545353;
-            border-radius: 10px;
-
-            margin: 10px auto 10px auto;
-        }
-
-        .active-voting:hover
-        {
-            box-shadow: 0px 3px 15px 0px rgba(34, 60, 80, 0.2);
-            transform: translateY(2px);
-        }
-
-        input[type="text"]
-        {
-            width: 200px;
-            height: 30px;
-
-            background-color: #A4A6A8;
-
-            margin: 5px;
-
-            border: 0;
-            outline: 0;
-
-            border-radius: 10px;
-        }
-
-        input[type="text"]::placeholder
-        {
-            color: white;
-        }
-
-        input[type="checkbox"]
-        {
-            accent-color: #A4A6A8;
-        }
-
-        input[type="submit"], .add-var
-        {
-            width: 100%;
-            height: 30px;
-
-            border: 0;
-            border-radius: 10px;
-
-            transition: 0.5s;
-
-            transform: translateY(0);
-
-            cursor: pointer;
-
-            background-color: #A4A6A8;
-            box-shadow: 0px 7px 15px 0px rgba(34, 60, 80, 0.2);
-
-            margin: 5px;
-        }
-
-        input[type="submit"]:hover, .add-var:hover
-        {
-            transform: translateY(2px);
-        }
-
-        .voting-header
-        {
-            margin-bottom: 10px;
-        }
-
-        form input[type="checkbox"]
-        {
-            width: 20px;
-            height: 20px;
-        }
-
-        form div
-        {
-            margin: 10px 0 10px 0;
-        }
-    </style>
-</head>
-<body class="container">
-    <header class="header-voting">
-        <h1>Baldur's Gleb 4</h1>
-    </header>
-
-    <section class="active-voting">
-        <form>
-
-            <header class="voting-header">
-                <input type="text" class="title-input" placeholder="Заголовок">
-            </header>
-
-            <main class="vars">
-                <input type="text" class="label-input" placeholder="Надпись">
-
-                <section>
-                    <div>
-                        <input type="checkbox" name="v1" id="v1">
-                        <label for="v1">1</label>
-                    </div>
-
-                    <div>
-                        <input type="checkbox" name="v2" id="v2">
-                        <label for="v2">2</label>
-                    </div>
-
-                    <div>
-                        <input type="checkbox" name="v3" id="v3">
-                        <label for="v3">3</label>
-                    </div>
-
-                    <div>
-                        <input type="checkbox" name="v4" id="v4">
-                        <label for="v4">4</label>
-                    </div>
-                </section>
-
-                <input type="text" class="var-input" placeholder="Введите вариант">
-
-                <button class="add-var">Добавить вариант</button>
-
-                <input type="submit" value="Send">
-            </main>
-
-        </form>
-    </section>
-</body>
-</html>
+{% endblock content %}

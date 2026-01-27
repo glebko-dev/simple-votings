@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<form method="post" action="register">
+    {% csrf_token %}
+
+    <input type="text" name="login_val" placeholder="Логин">
+    <input type="text" name="email_val" placeholder="E-mail">
+    <input type="password" name="password_val" placeholder="Пароль">
+    <input type="password" name="password2_val" placeholder="Повторите пароль">
+
+    <input type="submit" value="Зарегистрироваться" class="register_button">
+</form>
+
+{% endblock %}
