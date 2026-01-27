@@ -23,10 +23,11 @@ from main.views import *
 urlpatterns = [
     path('admin/', admin.site.urls, name='admin'),
     path('', index, name='index'),
-    path('create-voting', create_voting, name='create_voting'),
+    path('create-voting-page', get_create_voting_page, name='get_create_voting_page'),
     path('register-page', get_register_page, name='get_register_page'),
     path('login-page', get_login_page, name='get_login_page'),
     path('register', register, name='register'),
     path('login', login, name='login'),
-    path('logout', logout, name='logout')
+    path('logout', logout, name='logout'),
+    path('create-voting', create_voting, name='create_voting')
 ]

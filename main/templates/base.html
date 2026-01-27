@@ -22,15 +22,13 @@
             <a href="{% url 'get_register_page' %}"><button class="register_button">Зарегистрироваться</button></a>
         {% else %}
             <a href="{% url 'logout' %}"><button class="logout_button">Выйти</button></a>
-            <!-- <form method="post" action="logout">
-                {% csrf_token %}
-
-                <input type="submit" value="Выйти" class="logout_button">
-            </form> -->
         {% endif %}
+            <a href="{% url 'get_create_voting_page' %}"><button class="create_voting_button">Создать голосование</button></a>
     </header>
 
     {% block content %}
     {% endblock content %}
 </body>
+{% block js %}
+{% endblock js %}
 </html>

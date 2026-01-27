@@ -3,41 +3,37 @@
 {% block content %}
 
 <div class="active-votings">
-    <section class="active-voting">
-        <header class="voting-header">
-            <h1>Title</h1>
-        </header>
+    {% for voting in votings %}
 
-        <main>
-            <p>Label</p>
+        <section class="active-voting">
+            <header class="voting-header">
+                <h1>{{ voting.name }}</h1>
+            </header>
 
-            <form>
-                <section>
-                    <div>
-                        <input type="checkbox" name="v1" id="v1">
-                        <label for="v1">1</label>
-                    </div>
+            <main>
+                <p>{{ voting.desc }}</p>
 
-                    <div>
-                        <input type="checkbox" name="v2" id="v2">
-                        <label for="v2">2</label>
-                    </div>
+                <form>
+                    <section>
+                        {% for option in voting.options %}
+                        
+                        <div>
+                            <input type="checkbox" name="option" id="{{ option }}">{{ option }}<br>
+                        </div>
+                        
+                        {% endfor %}
+                    </section>
 
-                    <div>
-                        <input type="checkbox" name="v3" id="v3">
-                        <label for="v3">3</label>
-                    </div>
+                    <input type="submit" value="Отправить">
 
-                    <div>
-                        <input type="checkbox" name="v4" id="v4">
-                        <label for="v4">4</label>
-                    </div>
-                </section>
+                    <br>
 
-                <input type="submit" value="Send">
-            </form>
-        </main>
-    </section>
+                    <p>{{ voting.user }}</p>
+                </form>
+            </main>
+        </section>
+
+    {% endfor %}
 </div>
 
 {% endblock %}

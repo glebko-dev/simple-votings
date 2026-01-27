@@ -10,46 +10,32 @@
 {% block content %}
 
 <section class="active-voting">
-    <form method="post" action="create-voting">
-        {% csrf_token %}
+    <header class="voting-header">
+        <input type="text" id="title-input" name="name" placeholder="Заголовок">
+    </header>
 
-        <header class="voting-header">
-            <input type="text" class="title-input" placeholder="Заголовок">
-        </header>
+    <main class="vars">
+        <input type="text" id="label-input" name="desc" placeholder="Надпись">
 
-        <main class="vars">
-            <input type="text" class="label-input" placeholder="Надпись">
+        <section id="options_section">
 
-            <section>
-                <div>
-                    <input type="checkbox" name="v1" id="v1">
-                    <label for="v1">1</label>
-                </div>
+        </section>
 
-                <div>
-                    <input type="checkbox" name="v2" id="v2">
-                    <label for="v2">2</label>
-                </div>
+        <input type="text" class="var-input" placeholder="Введите вариант" id="optionInput">
 
-                <div>
-                    <input type="checkbox" name="v3" id="v3">
-                    <label for="v3">3</label>
-                </div>
+        <div class="buttons-box">
+            <button class="var-btn" id="addOption">Добавить вариант</button>
+            <button class="var-btn" id="delOption">Удалить вариант</button>
+        </div>
 
-                <div>
-                    <input type="checkbox" name="v4" id="v4">
-                    <label for="v4">4</label>
-                </div>
-            </section>
-
-            <input type="text" class="var-input" placeholder="Введите вариант">
-
-            <button class="add-var">Добавить вариант</button>
-
-            <input type="submit" value="Send" class="send-button">
-        </main>
-
-    </form>
+        <input type="submit" value="Отправить" class="send-button" id="sendButton">
+    </main>
 </section>
 
 {% endblock content %}
+
+{% block js %}
+
+<script src="{% static 'create-voting.js' %}"></script>
+
+{% endblock js %}
