@@ -8,13 +8,24 @@ class User(Model):
     email = EmailField(max_length=100, default="")
 
 
+class Option(Model):
+    text = CharField(max_length=100, default="")
+    type = IntegerField(default=0)
+
+    count = IntegerField(default=0)
+    percentage = IntegerField(default=0)
+
+
 class Voting(Model):
     name = CharField(max_length=100, default="")
     user = CharField(max_length=100, default="")
 
     desc = CharField(max_length=250, default="")
 
-    options = JSONField(default=dict, blank=True)
+    common_count = IntegerField(default=0)
+
+    type = IntegerField(default=0)
+    options = ManyToManyField(Option)
 
 
 class ActiveSession(Model):

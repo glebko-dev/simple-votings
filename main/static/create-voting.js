@@ -7,25 +7,33 @@ let optionInput = document.getElementById("optionInput");
 let sendButton = document.getElementById("sendButton");
 
 let optionsSec = document.getElementById("options_section");
+let chooseTypeSec = document.getElementById("chooseTypeSec");
 
 let addOption = document.getElementById("addOption");
 let delOption = document.getElementById("delOption");
 
 let options = [];
-
 let optionsCnt = 0;
 
-// const csrftoken = getCookie("csrftoken");
+let type;
 
 addOption.addEventListener("click", function() {
-    options.push(optionInput.value);
+    if (optionsCnt == 0) {
+        let radioChooseType = document.getElementsByName("type");
+        type = Number(!radioChooseType[0].checked);
+    }
 
     let optionDiv = document.createElement("div");
     let option = document.createElement("input");
-
-    option.type = "checkbox";
+    
     option.name = "options";
     option.value = `${optionsCnt}`;
+    option.type = "radio";
+    
+    if (type == 1)
+        option.type = "checkbox";
+
+    options.push([Number(option.type == "checkbox"), optionInput.value]);
 
     optionDiv.appendChild(option);
     optionDiv.innerHTML += `${optionInput.value}`;
@@ -34,6 +42,9 @@ addOption.addEventListener("click", function() {
     optionsSec.appendChild(optionDiv);
 
     optionInput.value = "";
+
+    if (optionsCnt == 0)
+        chooseTypeSec.remove();
 
     optionsCnt++;
 });
@@ -71,7 +82,7 @@ sendButton.addEventListener("click", function() {
             console.log("OK");
     }
 
-    const data = JSON.stringify({"name": titleInput.value, "desc": labelInput.value, "options": options});
+    const data = JSON.stringify({"name": titleInput.value, "desc": labelInput.value, "type": type, "options": options});
 
     xhr.send(data);
 });

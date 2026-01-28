@@ -20,11 +20,6 @@
     background-color: #2E2E2D;
 }
 
-input[type="checkbox"]
-{
-    accent-color: #A4A6A8;
-}
-
 input[type="submit"]
 {
     width: 100%;
@@ -53,12 +48,16 @@ input[type="submit"]:hover
     margin-bottom: 10px;
 }
 
-input[type="checkbox"]
+input[type="checkbox"], input[type="radio"]
 {
     width: 20px;
     height: 20px;
 
     margin: 5px;
+
+    cursor: pointer;
+
+    accent-color: #A4A6A8;
 }
 
 form div
@@ -89,4 +88,9 @@ input[type="text"]::placeholder, input[type="password"]::placeholder
 a
 {
     text-decoration: 0;
+}
+
+.stat
+{
+    display: flex;
 }

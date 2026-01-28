@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from main.models import User, Voting, ActiveSession
+from main.models import *
 from secrets import token_hex
 from hashlib import sha256
 from json import loads
@@ -46,6 +46,11 @@ def register(request):
     name, password_1, password_2 = request.POST.get("login_val"), request.POST.get("password_val"), request.POST.get("password2_val")
     email = request.POST.get("email_val")
 
+    users_col_name, users_col_email = User.objects.filter(name=name), User.objects.filter(email=email)
+
+    if len(users_col_name) != 0 or len(users_col_email) != 0:
+        return get_register_page(request)
+
     if (name == None or (password_1 == None or password_2 == None)) or (password_1 != password_2):
         return get_register_page(request)
 
@@ -59,12 +64,12 @@ def login(request):
     name, password_hash = request.POST.get("login_val"), sha256(request.POST.get("password_val").encode()).hexdigest()
 
     if name == None:
-        return index(request)
+        return get_login_page(request)
 
     user = User.objects.filter(name=name).first()
 
     if password_hash != user.password_hash:
-        return index(request)
+        return get_login_page(request)
 
     return create_session(user.name)
 
@@ -98,8 +103,43 @@ def create_voting(request):
         user = session.username
     else:
         user = "Anonymous"
+ 
+    options_for_curr_voting = []
 
-    new_voting = Voting(name=data["name"], desc=data["desc"], options=data["options"], user=user)
-    new_voting.save()
+    for option in data["options"]:
+        new_option = Option.objects.create(type=int(option[0]), text=option[1])
+        options_for_curr_voting.append(new_option)
+
+    new_voting = Voting.objects.create(name=data["name"], desc=data["desc"], user=user, type=int(data["options"][0][0]))
+    new_voting.options.set(options_for_curr_voting)
 
     return redirect("index")
+
+
+def vote(request):
+    session_id = request.COOKIES.get("session_id")
+
+    if session_id == None:
+        return redirect(index)
+
+    voting_name, options_names = request.POST.get("voting"), request.POST.getlist("option")
+
+    voting = Voting.objects.filter(name=voting_name).first()
+    options = voting.options.filter(text__in=options_names)
+
+    for option in voting.options.all():
+        if option in options:
+            option.count += 1
+            option.save()
+
+            voting.common_count += 1
+            voting.save()
+
+        try:
+            option.percentage = int(option.count / voting.common_count * 100)
+        except ZeroDivisionError:
+            option.percentage = 0
+
+        option.save()
+
+    return redirect(index)

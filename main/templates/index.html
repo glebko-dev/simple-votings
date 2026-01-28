@@ -13,20 +13,42 @@
             <main>
                 <p>{{ voting.desc }}</p>
 
-                <form>
+                <form method="post" action="vote">
+                    {% csrf_token %}
+
+                    <input type="hidden" name="voting" value="{{ voting.name }}">
+
                     <section>
-                        {% for option in voting.options %}
-                        
+                        {% for option in voting.options.all %}
+
                         <div>
-                            <input type="checkbox" name="option" id="{{ option }}">{{ option }}<br>
+                            {% if option.type == 0 %}
+
+                                <input type="radio" name="option" value="{{ option.text }}" id="{{ option.text }}">{{ option.text }}<br><br>
+                                
+                                <section class="stat">
+                                    <p>{{ option.percentage }}%</p>
+                                    <progress value="{{ option.percentage }}" max="100"></progress>
+                                </section>
+
+                            {% else %}
+
+                                <input type="checkbox" name="option" value="{{ option.text }}" id="{{ option.text }}">{{ option.text }}<br>
+
+                                <section class="stat">
+                                    <p>{{ option.percentage }}%</p>
+                                    <progress value="{{ option.percentage }}" max="100"></progress>
+                                </section>
+
+                            {% endif %}
                         </div>
-                        
+
                         {% endfor %}
                     </section>
 
                     <input type="submit" value="Отправить">
 
-                    <br>
+                    <br><br>
 
                     <p>{{ voting.user }}</p>
                 </form>
