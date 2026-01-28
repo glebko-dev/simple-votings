@@ -21,13 +21,21 @@ def get_base_context(request, authenticated_now=False, deauthenticated_now=False
 
 
 def index(request):
-    base_context = get_base_context(request)
+    session_id = request.COOKIES.get("session_id")
+    session = ActiveSession.objects.filter(session_id=session_id).first()
+
+    if session == None:
+        base_context = get_base_context(request, deauthenticated_now=True)
+        response = render(request, "index.html", base_context)
+        response.delete_cookie("session_id")
+    else:
+        base_context = get_base_context(request)
+        response = render(request, "index.html", base_context)
 
     votings = Voting.objects.all()
-
     base_context["votings"] = votings
 
-    return render(request, "index.html", base_context)
+    return response
 
 
 def get_login_page(request):
@@ -111,21 +119,29 @@ def create_voting(request):
         options_for_curr_voting.append(new_option)
 
     new_voting = Voting.objects.create(name=data["name"], desc=data["desc"], user=user, type=int(data["options"][0][0]))
+
     new_voting.options.set(options_for_curr_voting)
+    new_voting.voted_users.set([])
 
     return redirect("index")
 
 
 def vote(request):
     session_id = request.COOKIES.get("session_id")
+    curr_session = ActiveSession.objects.filter(session_id=session_id).first()
 
-    if session_id == None:
-        return redirect(index)
+    if curr_session != None:
+        curr_username = curr_session.username
 
     voting_name, options_names = request.POST.get("voting"), request.POST.getlist("option")
 
     voting = Voting.objects.filter(name=voting_name).first()
     options = voting.options.filter(text__in=options_names)
+
+    voted_users = voting.voted_users.all()
+
+    if curr_username in voted_users:
+        return redirect(index)
 
     for option in voting.options.all():
         if option in options:
@@ -141,5 +157,7 @@ def vote(request):
             option.percentage = 0
 
         option.save()
+
+    voting.voted_users.add(curr_username)
 
     return redirect(index)
