@@ -21,19 +21,12 @@ def get_base_context(request, authenticated_now=False, deauthenticated_now=False
 
 
 def index(request):
-    session_id = request.COOKIES.get("session_id")
-    session = ActiveSession.objects.filter(session_id=session_id).first()
-
-    if session == None:
-        base_context = get_base_context(request, deauthenticated_now=True)
-        response = render(request, "index.html", base_context)
-        response.delete_cookie("session_id")
-    else:
-        base_context = get_base_context(request)
-        response = render(request, "index.html", base_context)
+    context = get_base_context(request)
 
     votings = Voting.objects.all()
-    base_context["votings"] = votings
+    context["votings"] = votings
+
+    response = render(request, "index.html", context=context)
 
     return response
 
@@ -111,19 +104,21 @@ def create_voting(request):
         user = session.username
     else:
         user = "Anonymous"
+
+    print(data, user)
  
     options_for_curr_voting = []
 
     for option in data["options"]:
-        new_option = Option.objects.create(type=int(option[0]), text=option[1])
+        new_option = Option.objects.create(type=data["type"], text=option)
         options_for_curr_voting.append(new_option)
 
-    new_voting = Voting.objects.create(name=data["name"], desc=data["desc"], user=user, type=int(data["options"][0][0]))
+    new_voting = Voting.objects.create(name=data["name"], desc=data["desc"], user=user, type=data["type"])
 
     new_voting.options.set(options_for_curr_voting)
     new_voting.voted_users.set([])
 
-    return redirect("index")
+    return index(request)
 
 
 def vote(request):
@@ -131,7 +126,7 @@ def vote(request):
     curr_session = ActiveSession.objects.filter(session_id=session_id).first()
 
     if curr_session != None:
-        curr_username = curr_session.username
+        curr_user = User.objects.filter(name=curr_session.username).first()
 
     voting_name, options_names = request.POST.get("voting"), request.POST.getlist("option")
 
@@ -140,24 +135,33 @@ def vote(request):
 
     voted_users = voting.voted_users.all()
 
-    if curr_username in voted_users:
-        return redirect(index)
+    if curr_user in voted_users:
+        return redirect("index")
 
-    for option in voting.options.all():
-        if option in options:
+    if voting.type == 0:
+        option = options[0]
+
+        option.count += 1
+        option.save()
+
+        voting.common_count += 1
+        voting.save()
+
+        option.percentage = int(option.count / voting.common_count * 100) if voting.common_count != 0 else 0
+        option.save()
+
+    elif voting.type == 1:
+        for option in options:
             option.count += 1
             option.save()
 
-            voting.common_count += 1
-            voting.save()
+        voting.common_count += 1
+        voting.save()
 
-        try:
-            option.percentage = int(option.count / voting.common_count * 100)
-        except ZeroDivisionError:
-            option.percentage = 0
+        for option in options:
+            option.percentage = int(option.count / voting.common_count * 100) if voting.common_count != 0 else 0
+            option.save()
 
-        option.save()
+    voting.voted_users.add(curr_user)
 
-    voting.voted_users.add(curr_username)
-
-    return redirect(index)
+    return redirect("index")

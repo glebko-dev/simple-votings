@@ -22,7 +22,7 @@
                         {% for option in voting.options.all %}
 
                         <div>
-                            {% if option.type == 0 %}
+                            {% if voting.type == 0 %}
 
                                 <input type="radio" name="option" value="{{ option.text }}" id="{{ option.text }}">{{ option.text }}<br><br>
                                 
@@ -54,6 +54,10 @@
                 </form>
             </main>
         </section>
+
+    {% empty %}
+
+        <h1>Нет доступных голосований</h1>
 
     {% endfor %}
 </div>

@@ -20,6 +20,7 @@ let type;
 addOption.addEventListener("click", function() {
     if (optionsCnt == 0) {
         let radioChooseType = document.getElementsByName("type");
+
         type = Number(!radioChooseType[0].checked);
     }
 
@@ -33,7 +34,7 @@ addOption.addEventListener("click", function() {
     if (type == 1)
         option.type = "checkbox";
 
-    options.push([Number(option.type == "checkbox"), optionInput.value]);
+    options.push(optionInput.value);
 
     optionDiv.appendChild(option);
     optionDiv.innerHTML += `${optionInput.value}`;
