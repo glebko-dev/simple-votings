@@ -5,6 +5,27 @@ from hashlib import sha256
 from json import load, loads
 
 
+def index(request):
+    context = get_base_context(request)
+
+    votings = Voting.objects.all()
+
+    if request.session.get("searched_votings") is None:
+        context["votings"] = votings
+    else:
+        searched_votings = request.session.pop("searched_votings")
+        result_votings = []
+
+        for i in searched_votings:
+            result_votings.append(Voting.objects.filter(id=i).first())
+
+        context["votings"] = result_votings
+
+    response = render(request, "index.html", context=context)
+
+    return response
+
+
 def get_user(session_id):
     session = ActiveSession.objects.filter(session_id=session_id).first()
 
@@ -30,17 +51,6 @@ def get_base_context(request):
         context["logined_user"] = user
 
     return context
-
-
-def index(request):
-    context = get_base_context(request)
-
-    votings = Voting.objects.all()
-    context["votings"] = votings
-
-    response = render(request, "index.html", context=context)
-
-    return response
 
 
 def get_login_page(request):
@@ -203,5 +213,25 @@ def vote(request):
                 option.save()
 
         voting.voted_users.add(curr_user)
+
+    return redirect(index)
+
+
+def search(request):
+    search_request = request.POST.get("seraching_text")
+    votings, searched_votings = Voting.objects.all(), []
+
+    for voting in votings:
+        if search_request in voting.name or search_request in voting.desc or search_request in voting.user:
+            searched_votings.append(voting.id)
+            continue
+
+        for option in voting.options.all():
+            if search_request in option.text:
+                searched_votings.append(voting.id)
+                break
+
+    request.session["searched_votings"] = searched_votings
+    print(request.session["searched_votings"])
 
     return redirect(index)

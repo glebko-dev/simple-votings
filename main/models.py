@@ -20,11 +20,10 @@ class Option(Model):
 
 class Voting(Model):
     name = CharField(max_length=100, default="")
-    user = CharField(max_length=100, default="")
-
-    voted_users = ManyToManyField(User)
-
     desc = CharField(max_length=250, default="")
+
+    user = CharField(max_length=100, default="")
+    voted_users = ManyToManyField(User)
 
     common_count = IntegerField(default=0)
 

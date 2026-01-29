@@ -4,7 +4,7 @@
     height: 100px;
 
     margin: 10px auto 0 auto;
-    padding: 10px 0 0 10px;
+    padding: 10px 10px 0px 10px;
 
     border-radius: 10px;
 
@@ -40,7 +40,6 @@ form div
     margin: 10px 0 10px 0;
 }
 
-/* .login_button, .register_button, .logout_button, .create_voting_button */
 button
 {
     width: 250px;
@@ -57,12 +56,23 @@ button
 
     background-color: #A4A6A8;
     box-shadow: 0px 7px 15px 0px rgba(34, 60, 80, 0.2);
-
-    margin: 0 0 5px 0;
 }
 
-/* .login_button:hover, .register_button:hover, .logout_button:hover, .create_voting_button:hover */
 button:hover
 {
     transform: translateY(2px);
+}
+
+.seraching-form
+{
+    width: 250px;
+
+    display: flex;
+}
+
+.second-row-header
+{
+    display: flex;
+
+    justify-content: space-between;
 }

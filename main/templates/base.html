@@ -18,14 +18,29 @@
     <header class="header-voting">
         <a href="{% url 'index' %}"><h1>Simple votings</h1></a>
 
-        {% if logined_user is None %}
-            <a href="{% url 'get_login_page' %}"><button class="login_button" >Войти</button></a>
-            <a href="{% url 'get_register_page' %}"><button class="register_button">Зарегистрироваться</button></a>
-        {% else %}
-            <a href="{% url 'logout' %}"><button class="logout_button">Выйти</button></a>
-        {% endif %}
+        <section class="second-row-header">
+            <section class="buttons-section">
 
-            <a href="{% url 'get_create_voting_page' %}"><button class="create_voting_button">Создать голосование</button></a>
+                {% if logined_user is None %}
+                    <a href="{% url 'get_login_page' %}"><button class="login_button" >Войти</button></a>
+                    <a href="{% url 'get_register_page' %}"><button class="register_button">Зарегистрироваться</button></a>
+                {% else %}
+                    <a href="{% url 'logout' %}"><button class="logout_button">Выйти</button></a>
+                {% endif %}
+                    <a href="{% url 'get_create_voting_page' %}"><button class="create_voting_button">Создать голосование</button></a>
+
+                </section>
+
+            <search>
+                <form method="post" action="search" class="seraching-form">
+                    {% csrf_token %}
+
+                    <input type="text" placeholder="Поиск" name="seraching_text">
+                    <input type="submit" value="Искать">
+                </form>
+            </search>
+        </section>
+
     </header>
 
     {% block content %}
