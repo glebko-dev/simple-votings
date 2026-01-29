@@ -30,5 +30,6 @@ urlpatterns = [
     path('login', login, name='login'),
     path('logout', logout, name='logout'),
     path('create-voting', create_voting, name='create_voting'),
-    path('vote', vote, name='vote')
+    path('delete-voting', delete_voting, name='delete_voting'),
+    path('vote', vote, name='vote'),
 ]

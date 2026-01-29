@@ -46,6 +46,10 @@ input[type="submit"]:hover
 .voting-header
 {
     margin-bottom: 10px;
+
+    justify-content: space-between;
+
+    display: flex;
 }
 
 input[type="checkbox"], input[type="radio"]

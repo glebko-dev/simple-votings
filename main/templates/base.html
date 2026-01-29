@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 {% load static %}
 
 <html lang="en">
@@ -15,20 +16,24 @@
 </head>
 <body class="container">
     <header class="header-voting">
-        <a href="{% url 'index' %}"><h1>Baldur's Gleb 4</h1></a>
+        <a href="{% url 'index' %}"><h1>Simple votings</h1></a>
 
-        {% if not authenticated %}
+        {% if logined_user is None %}
             <a href="{% url 'get_login_page' %}"><button class="login_button" >Войти</button></a>
             <a href="{% url 'get_register_page' %}"><button class="register_button">Зарегистрироваться</button></a>
         {% else %}
             <a href="{% url 'logout' %}"><button class="logout_button">Выйти</button></a>
         {% endif %}
+
             <a href="{% url 'get_create_voting_page' %}"><button class="create_voting_button">Создать голосование</button></a>
     </header>
 
     {% block content %}
     {% endblock content %}
+
 </body>
+
 {% block js %}
 {% endblock js %}
+
 </html>

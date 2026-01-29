@@ -22,21 +22,12 @@
 
     padding: 20px;
 
-    transition: 0.5s;
     box-shadow: 0px 7px 15px 0px rgba(34, 60, 80, 0.2);
-
-    transform: translateY(0);
 
     background-color: #545353;
     border-radius: 10px;
 
     margin: 10px auto 10px auto;
-}
-
-.active-voting:hover
-{
-    box-shadow: 0px 3px 15px 0px rgba(34, 60, 80, 0.2);
-    transform: translateY(2px);
 }
 
 .voting-header
@@ -49,7 +40,8 @@ form div
     margin: 10px 0 10px 0;
 }
 
-.login_button, .register_button, .logout_button, .create_voting_button
+/* .login_button, .register_button, .logout_button, .create_voting_button */
+button
 {
     width: 250px;
     height: 30px;
@@ -69,7 +61,8 @@ form div
     margin: 0 0 5px 0;
 }
 
-.login_button:hover, .register_button:hover, .logout_button:hover, .create_voting_button:hover
+/* .login_button:hover, .register_button:hover, .logout_button:hover, .create_voting_button:hover */
+button:hover
 {
     transform: translateY(2px);
 }

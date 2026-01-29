@@ -2,20 +2,32 @@ from django.shortcuts import render, redirect
 from main.models import *
 from secrets import token_hex
 from hashlib import sha256
-from json import loads
+from json import load, loads
+
+
+def get_user(session_id):
+    session = ActiveSession.objects.filter(session_id=session_id).first()
+
+    if session is None:
+        return None
+    
+    username = session.username
+    user = User.objects.filter(name=username).first()
+
+    return user
 
 
 def get_base_context(request, authenticated_now=False, deauthenticated_now=False):
     session_id = request.COOKIES.get("session_id")
+    context = {}
 
-    if deauthenticated_now:
-        authenticated = False
+    if session_id is None:
+        context["logined_user"] = None
+
     else:
-        authenticated = session_id != None if not authenticated_now else True
+        user = get_user(session_id)
 
-    context = {
-        "authenticated": authenticated
-    }
+        context["logined_user"] = user
 
     return context
 
@@ -52,22 +64,35 @@ def register(request):
     if len(users_col_name) != 0 or len(users_col_email) != 0:
         return get_register_page(request)
 
-    if (name == None or (password_1 == None or password_2 == None)) or (password_1 != password_2):
+    if (name is None or (password_1 is None or password_2 is None)) or (password_1 != password_2):
         return get_register_page(request)
 
-    user = User.objects.create(name=name, email=email, password_hash=sha256(password_1.encode()).hexdigest())
+    is_admin = False
+
+    with open("main\\data\\admin_list.json", "r") as file:
+        admin_list = load(file)
+
+        is_admin = name in admin_list
+
+    user = User.objects.create(name=name, email=email, password_hash=sha256(password_1.encode()).hexdigest(), is_admin=is_admin)
+
     user.save()
 
     return create_session(user.name)
 
 
 def login(request):
-    name, password_hash = request.POST.get("login_val"), sha256(request.POST.get("password_val").encode()).hexdigest()
+    name, password = request.POST.get("login_val"), request.POST.get("password_val")
 
-    if name == None:
+    if name is None:
         return get_login_page(request)
 
     user = User.objects.filter(name=name).first()
+
+    if user is None:
+        return redirect(login)
+
+    password_hash = sha256(password.encode()).hexdigest()
 
     if password_hash != user.password_hash:
         return get_login_page(request)
@@ -76,7 +101,7 @@ def login(request):
 
 
 def logout(request):
-    response = redirect("index")
+    response = redirect(index)
     ActiveSession.objects.filter(session_id=request.COOKIES.get("session_id")).delete()
     response.delete_cookie("session_id")
 
@@ -89,7 +114,7 @@ def create_session(username):
     new_session = ActiveSession(session_id=session_id, username=username)
     new_session.save()
 
-    response = redirect("index")
+    response = redirect(index)
     response.set_cookie("session_id", session_id)
 
     return response
@@ -104,8 +129,6 @@ def create_voting(request):
         user = session.username
     else:
         user = "Anonymous"
-
-    print(data, user)
  
     options_for_curr_voting = []
 
@@ -121,12 +144,26 @@ def create_voting(request):
     return index(request)
 
 
+def delete_voting(request):
+    user = get_user(request.COOKIES.get("session_id"))
+
+    if user is None:
+        redirect(index)
+
+    if not user.is_admin:
+        redirect(index)
+
+    voting_name = request.POST.get("voting")
+
+    voting = Voting.objects.filter(name=voting_name).first()
+    voting.delete()
+
+    return redirect(index)
+
+
 def vote(request):
     session_id = request.COOKIES.get("session_id")
     curr_session = ActiveSession.objects.filter(session_id=session_id).first()
-
-    if curr_session != None:
-        curr_user = User.objects.filter(name=curr_session.username).first()
 
     voting_name, options_names = request.POST.get("voting"), request.POST.getlist("option")
 
@@ -135,33 +172,36 @@ def vote(request):
 
     voted_users = voting.voted_users.all()
 
-    if curr_user in voted_users:
-        return redirect("index")
+    if curr_session is not None:
+        curr_user = User.objects.filter(name=curr_session.username).first()
 
-    if voting.type == 0:
-        option = options[0]
+        if curr_user in voted_users:
+            return redirect(index)
 
-        option.count += 1
-        option.save()
+        if voting.type == 0:
+            option = options[0]
 
-        voting.common_count += 1
-        voting.save()
-
-        option.percentage = int(option.count / voting.common_count * 100) if voting.common_count != 0 else 0
-        option.save()
-
-    elif voting.type == 1:
-        for option in options:
             option.count += 1
             option.save()
 
-        voting.common_count += 1
-        voting.save()
+            voting.common_count += 1
+            voting.save()
 
-        for option in options:
             option.percentage = int(option.count / voting.common_count * 100) if voting.common_count != 0 else 0
             option.save()
 
-    voting.voted_users.add(curr_user)
+        elif voting.type == 1:
+            for option in options:
+                option.count += 1
+                option.save()
 
-    return redirect("index")
+            voting.common_count += 1
+            voting.save()
+
+            for option in voting.options.all():
+                option.percentage = int(option.count / voting.common_count * 100) if voting.common_count != 0 else 0
+                option.save()
+
+        voting.voted_users.add(curr_user)
+
+    return redirect(index)

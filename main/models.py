@@ -7,6 +7,8 @@ class User(Model):
 
     email = EmailField(max_length=100, default="")
 
+    is_admin = BooleanField(default=False)
+
 
 class Option(Model):
     text = CharField(max_length=100, default="")

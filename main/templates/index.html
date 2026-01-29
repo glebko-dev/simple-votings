@@ -8,6 +8,17 @@
         <section class="active-voting">
             <header class="voting-header">
                 <h1>{{ voting.name }}</h1>
+
+
+                <form method="post" action="delete-voting">
+                    {% csrf_token %}
+
+                    {% if logined_user.is_admin %}
+                        <input type="hidden" name="voting" value="{{ voting.name }}">
+
+                        <input type="submit" value="Удалить">
+                    {% endif %}
+                </form>
             </header>
 
             <main>
