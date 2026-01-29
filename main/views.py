@@ -17,7 +17,7 @@ def get_user(session_id):
     return user
 
 
-def get_base_context(request, authenticated_now=False, deauthenticated_now=False):
+def get_base_context(request):
     session_id = request.COOKIES.get("session_id")
     context = {}
 
