@@ -32,8 +32,8 @@ def get_user(session_id):
     if session is None:
         return None
     
-    username = session.username
-    user = User.objects.filter(name=username).first()
+    user_id = session.user_id
+    user = User.objects.filter(id=user_id).first()
 
     return user
 
@@ -47,7 +47,6 @@ def get_base_context(request):
 
     else:
         user = get_user(session_id)
-
         context["logined_user"] = user
 
     return context
@@ -88,10 +87,9 @@ def register(request):
         is_admin = name in admin_list
 
     user = User.objects.create(name=name, email=email, password_hash=sha256(password_1.encode()).hexdigest(), is_admin=is_admin)
-
     user.save()
 
-    return create_session(user.name)
+    return create_session(user.id)
 
 
 def login(request):
@@ -110,21 +108,24 @@ def login(request):
     if password_hash != user.password_hash:
         return get_login_page(request)
 
-    return create_session(user.name)
+    return create_session(user.id)
 
 
 def logout(request):
+    session_id = request.COOKIES.get("session_id")
+
     response = redirect(index)
-    ActiveSession.objects.filter(session_id=request.COOKIES.get("session_id")).delete()
     response.delete_cookie("session_id")
+
+    ActiveSession.objects.filter(session_id=session_id).delete()
 
     return response
 
 
-def create_session(username):
+def create_session(user_id):
     session_id = token_hex(16)
 
-    new_session = ActiveSession(session_id=session_id, username=username)
+    new_session = ActiveSession(session_id=session_id, user_id=user_id)
     new_session.save()
 
     response = redirect(index)
@@ -137,11 +138,12 @@ def create_voting(request):
     data = loads(request.body.decode("utf-8"))
     session_id = request.COOKIES.get("session_id")
 
-    if session_id != None:
-        session = ActiveSession.objects.all().filter(session_id=session_id).first()
-        user = session.username
+    user = get_user(session_id)
+
+    if user is None:
+        username = "Anonymous"
     else:
-        user = "Anonymous"
+        username = user.name
  
     options_for_curr_voting = []
 
@@ -149,7 +151,7 @@ def create_voting(request):
         new_option = Option.objects.create(type=data["type"], text=option)
         options_for_curr_voting.append(new_option)
 
-    new_voting = Voting.objects.create(name=data["name"], desc=data["desc"], user=user, type=data["type"])
+    new_voting = Voting.objects.create(name=data["name"], desc=data["desc"], username=username, type=data["type"])
 
     new_voting.options.set(options_for_curr_voting)
     new_voting.voted_users.set([])
@@ -166,9 +168,9 @@ def delete_voting(request):
     if not user.is_admin:
         redirect(index)
 
-    voting_name = request.POST.get("voting")
+    voting_id = request.POST.get("voting_id")
 
-    voting = Voting.objects.filter(name=voting_name).first()
+    voting = Voting.objects.filter(id=voting_id).first()
     voting.delete()
 
     return redirect(index)
@@ -178,15 +180,18 @@ def vote(request):
     session_id = request.COOKIES.get("session_id")
     curr_session = ActiveSession.objects.filter(session_id=session_id).first()
 
-    voting_name, options_names = request.POST.get("voting"), request.POST.getlist("option")
+    voting_id, options_id = request.POST.get("voting_id"), request.POST.getlist("option_id")
+    voting = Voting.objects.filter(id=voting_id).first()
 
-    voting = Voting.objects.filter(name=voting_name).first()
-    options = voting.options.filter(text__in=options_names)
+    options = []
+
+    for id in options_id:
+        options.append(voting.options.filter(id=id).first())
 
     voted_users = voting.voted_users.all()
 
     if curr_session is not None:
-        curr_user = User.objects.filter(name=curr_session.username).first()
+        curr_user = get_user(session_id)
 
         if curr_user in voted_users:
             return redirect(index)
@@ -199,9 +204,10 @@ def vote(request):
 
             voting.common_count += 1
             voting.save()
-
-            option.percentage = int(option.count / voting.common_count * 100) if voting.common_count != 0 else 0
-            option.save()
+            
+            for voting_option in voting.options.all():
+                voting_option.percentage = int(voting_option.count / voting.common_count * 100) if voting.common_count != 0 else 0
+                voting_option.save()
 
         elif voting.type == 1:
             for option in options:
@@ -225,7 +231,7 @@ def search(request):
     votings, searched_votings = Voting.objects.all(), []
 
     for voting in votings:
-        if search_request in voting.name or search_request in voting.desc or search_request in voting.user:
+        if search_request in voting.name or search_request in voting.desc or search_request in voting.username:
             searched_votings.append(voting.id)
             continue
 
@@ -235,6 +241,5 @@ def search(request):
                 break
 
     request.session["searched_votings"] = searched_votings
-    print(request.session["searched_votings"])
 
     return redirect(index)

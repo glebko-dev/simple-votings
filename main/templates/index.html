@@ -13,8 +13,8 @@
                 <form method="post" action="delete-voting">
                     {% csrf_token %}
 
-                    {% if logined_user.is_admin or logined_user.name == voting.user %}
-                        <input type="hidden" name="voting" value="{{ voting.name }}">
+                    {% if logined_user.is_admin or logined_user.name == voting.username %}
+                        <input type="hidden" name="voting_id" value="{{ voting.id }}">
 
                         <input type="submit" value="Удалить">
                     {% endif %}
@@ -27,7 +27,7 @@
                 <form method="post" action="vote">
                     {% csrf_token %}
 
-                    <input type="hidden" name="voting" value="{{ voting.name }}">
+                    <input type="hidden" name="voting_id" value="{{ voting.id }}">
 
                     <section>
                         {% for option in voting.options.all %}
@@ -35,7 +35,7 @@
                         <div>
                             {% if voting.type == 0 %}
 
-                                <input type="radio" name="option" value="{{ option.text }}" id="{{ option.text }}">{{ option.text }}<br><br>
+                                <input type="radio" name="option_id" value="{{ option.id }}" id="{{ option.id }}">{{ option.text }}<br><br>
                                 
                                 <section class="stat">
                                     <p>{{ option.percentage }}%</p>
@@ -44,7 +44,7 @@
 
                             {% else %}
 
-                                <input type="checkbox" name="option" value="{{ option.text }}" id="{{ option.text }}">{{ option.text }}<br>
+                                <input type="checkbox" name="option_id" value="{{ option.id }}" id="{{ option.id }}">{{ option.text }}<br>
 
                                 <section class="stat">
                                     <p>{{ option.percentage }}%</p>
@@ -61,7 +61,7 @@
 
                     <br><br>
 
-                    <p>{{ voting.user }}</p>
+                    <p>{{ voting.username }}</p>
                 </form>
             </main>
         </section>

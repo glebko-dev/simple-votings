@@ -22,7 +22,7 @@ class Voting(Model):
     name = CharField(max_length=100, default="")
     desc = CharField(max_length=250, default="")
 
-    user = CharField(max_length=100, default="")
+    username = CharField(max_length=100, default="")
     voted_users = ManyToManyField(User)
 
     common_count = IntegerField(default=0)
@@ -33,4 +33,4 @@ class Voting(Model):
 
 class ActiveSession(Model):
     session_id = CharField(max_length=256, default="")
-    username = CharField(max_length=100, default="")
+    user_id = IntegerField(max_length=100, default="")
