@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block additional_static %}
+
+<link rel="stylesheet" href="{% static 'complaint.css' %}"></link>
+
+{% endblock additional_static %}
+
+{% block content %}
+
+<form method="post" action="complaint">
+    {% csrf_token %}
+
+    <h1>Пожаловаться на:</h1>
+
+    <input type="radio" name="complaint_type" id="voting-radio" value="voting">Опрос<br>
+    <input type="radio" name="complaint_type" id="user-radio" value="user">Пользователя<br>
+
+    <br>
+
+    <section id="votings" style="display: none;">
+        {% for voting in votings %}
+            <input type="radio" name="voting" value="{{ voting.id }}">id={{ voting.id }}; {{ voting.name }}; Создано {{ voting.username }}<br>
+        {% endfor %}
+    </section>
+
+    <section id="users" style="display: none;">
+        {% for user in users %}
+            <input type="radio" name="user" value="{{ user.id }}">id={{ user.id }}; {{ user.name }}<br>
+        {% endfor %}
+    </section>
+
+    <textarea name="complaint_text" class="complaint-text"></textarea>
+
+    <input type="submit" value="Отправить жалобу" class="complaint_button">
+</form>
+
+{% endblock content %}
+
+{% block js %}
+
+<script src="{% static 'complaint.js' %}"></script>
+
+{% endblock js %}

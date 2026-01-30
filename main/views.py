@@ -64,6 +64,43 @@ def get_create_voting_page(request):
     return render(request, "create-voting.html", get_base_context(request))
 
 
+def get_complaint_page(request):
+    context = get_base_context(request)
+
+    context["votings"] = Voting.objects.all()
+    context["users"] = User.objects.all()
+
+    return render(request, "complaint.html", context)
+
+
+def get_complaints_page(request):
+    user = get_user(request.COOKIES.get("session_id"))
+
+    if user is None:
+        return redirect(index)
+
+    if not user.is_admin:
+        return redirect(index)
+
+    context = get_base_context(request)
+
+    user_complaints, voting_complaints = UserComplaint.objects.all(), VotingComplaint.objects.all()
+
+    for user_complaint in user_complaints:
+        if user_complaint.user is None:
+            user_complaint.delete()
+
+    for voting_complaint in voting_complaints:
+        if voting_complaint.voting is None:
+            voting_complaint.delete()
+
+    user_complaints, voting_complaints = UserComplaint.objects.all(), VotingComplaint.objects.all()
+
+    context["user_complaints"], context["voting_complaints"] = user_complaints, voting_complaints
+
+    return render(request, "complaints.html", context)
+
+
 def register(request):
     name, password_1, password_2 = request.POST.get("login_val"), request.POST.get("password_val"), request.POST.get("password2_val")
     email = request.POST.get("email_val")
@@ -156,7 +193,7 @@ def create_voting(request):
     new_voting.options.set(options_for_curr_voting)
     new_voting.voted_users.set([])
 
-    return index(request)
+    return redirect(index)
 
 
 def delete_voting(request):
@@ -174,6 +211,33 @@ def delete_voting(request):
     voting.delete()
 
     return redirect(index)
+
+
+def delete_voting_by_complaint(request):
+    user = get_user(request.COOKIES.get("session_id"))
+
+    if user is None:
+        redirect(index)
+
+    if not user.is_admin:
+        redirect(index)
+
+    voting_id = request.POST.get("voting_id")
+
+    voting = Voting.objects.filter(id=voting_id).first()
+    voting.delete()
+
+    return redirect(get_complaints_page)
+
+def delete_user_by_complaint(request):
+    user_id = request.POST.get("user_id")
+
+    if user_id is None:
+        return redirect(get_complaints_page)
+
+    User.objects.filter(id=user_id).delete()
+
+    return redirect(get_complaints_page)
 
 
 def vote(request):
@@ -243,3 +307,31 @@ def search(request):
     request.session["searched_votings"] = searched_votings
 
     return redirect(index)
+
+
+def complaint(request):
+    complaint_type = request.POST.get("complaint_type")
+    text = request.POST.get("complaint_text")
+
+    voting_id, user_id = request.POST.get("voting"), request.POST.get("user")
+
+    if text is None or (voting_id is None and user_id is None) or (complaint_type != "user" and complaint_type != "voting"):
+        return redirect(get_complaint_page)
+
+    if voting_id is not None:
+        voting = Voting.objects.filter(id=int(voting_id)).first()
+
+        if voting is None:
+            return redirect(get_complaint_page)
+
+        VotingComplaint.objects.create(text=text, voting=voting)
+
+    if user_id is not None:
+        user = User.objects.filter(id=int(user_id)).first()
+
+        if user is None:
+            return redirect(get_complaint_page)
+
+        UserComplaint.objects.create(text=text, user=user)
+
+    return redirect(get_complaint_page)

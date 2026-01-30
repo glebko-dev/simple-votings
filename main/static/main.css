@@ -96,3 +96,10 @@ a
 {
     display: flex;
 }
+
+.voting-footer
+{
+    display: flex;
+
+    justify-content: space-between;
+}

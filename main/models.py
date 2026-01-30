@@ -33,4 +33,14 @@ class Voting(Model):
 
 class ActiveSession(Model):
     session_id = CharField(max_length=256, default="")
-    user_id = IntegerField(max_length=100, default="")
+    user_id = IntegerField(default="")
+
+
+class UserComplaint(Model):
+    user = ForeignKey(User, on_delete=SET_NULL, null=True)
+    text = CharField(max_length=250, default="")
+
+
+class VotingComplaint(Model):
+    voting = ForeignKey(Voting, on_delete=SET_NULL, null=True)
+    text = CharField(max_length=250, default="")

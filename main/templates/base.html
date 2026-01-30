@@ -35,8 +35,17 @@
                 {% else %}
                     <a href="{% url 'logout' %}"><button class="logout_button">Выйти</button></a>
                 {% endif %}
-                    <a href="{% url 'get_create_voting_page' %}"><button class="create_voting_button">Создать голосование</button></a>
 
+                <a href="{% url 'get_create_voting_page' %}"><button class="create_voting_button">Создать голосование</button></a>
+
+                {% if logined_user is not None %}
+                    {% if logined_user.is_admin %}
+                        <a href="{% url 'get_complaints_page' %}"><button class="complaints_button">Доносы</button></a>
+                    {% endif %}
+
+                    <a href="{% url 'get_complaint_page' %}"><button class="complaint_button">Донести</button></a>
+
+                {% endif %}
             </section>
 
             <search>

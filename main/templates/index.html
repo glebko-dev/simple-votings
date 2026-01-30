@@ -60,10 +60,13 @@
                     <input type="submit" value="Отправить">
 
                     <br><br>
-
-                    <p>{{ voting.username }}</p>
                 </form>
             </main>
+            <footer class="voting-footer">
+                <p>{{ voting.username }}</p>
+
+                <p>id={{ voting.id }}</p>
+            </footer>
         </section>
 
     {% empty %}
