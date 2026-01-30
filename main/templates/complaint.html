@@ -12,7 +12,7 @@
 <form method="post" action="complaint">
     {% csrf_token %}
 
-    <h1>Пожаловаться на:</h1>
+    <h1>Донести на:</h1>
 
     <input type="radio" name="complaint_type" id="voting-radio" value="voting">Опрос<br>
     <input type="radio" name="complaint_type" id="user-radio" value="user">Пользователя<br>
@@ -33,7 +33,7 @@
 
     <textarea name="complaint_text" class="complaint-text"></textarea>
 
-    <input type="submit" value="Отправить жалобу" class="complaint_button">
+    <input type="submit" value="Донести" class="complaint_button">
 </form>
 
 {% endblock content %}

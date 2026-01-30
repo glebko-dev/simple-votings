@@ -16,8 +16,8 @@ def index(request):
         searched_votings = request.session.pop("searched_votings")
         result_votings = []
 
-        for i in searched_votings:
-            result_votings.append(Voting.objects.filter(id=i).first())
+        for voting_id in searched_votings:
+            result_votings.append(Voting.objects.filter(id=voting_id).first())
 
         context["votings"] = result_votings
 
