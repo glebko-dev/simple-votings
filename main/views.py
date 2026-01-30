@@ -71,6 +71,9 @@ def register(request):
 
     users_col_name, users_col_email = User.objects.filter(name=name), User.objects.filter(email=email)
 
+    if name == "Anonymous":
+        return get_register_page(request)
+
     if len(users_col_name) != 0 or len(users_col_email) != 0:
         return get_register_page(request)
 

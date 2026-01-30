@@ -13,7 +13,7 @@
                 <form method="post" action="delete-voting">
                     {% csrf_token %}
 
-                    {% if logined_user.is_admin %}
+                    {% if logined_user.is_admin or logined_user.name == voting.user %}
                         <input type="hidden" name="voting" value="{{ voting.name }}">
 
                         <input type="submit" value="Удалить">

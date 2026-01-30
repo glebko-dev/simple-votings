@@ -16,7 +16,15 @@
 </head>
 <body class="container">
     <header class="header-voting">
-        <a href="{% url 'index' %}"><h1>Simple votings</h1></a>
+        <section class="first-row-header">
+            <a href="{% url 'index' %}"><h1>Simple votings</h1></a>
+
+            {% if logined_user is not None %}
+                <h1>({{ logined_user.name }})</h1>
+            {% else %}
+                <h1>(Anonymous)</h1>
+            {% endif %}
+        </section>
 
         <section class="second-row-header">
             <section class="buttons-section">
@@ -29,7 +37,7 @@
                 {% endif %}
                     <a href="{% url 'get_create_voting_page' %}"><button class="create_voting_button">Создать голосование</button></a>
 
-                </section>
+            </section>
 
             <search>
                 <form method="post" action="search" class="seraching-form">

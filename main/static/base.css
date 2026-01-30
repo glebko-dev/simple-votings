@@ -70,7 +70,7 @@ button:hover
     display: flex;
 }
 
-.second-row-header
+.first-row-header, .second-row-header
 {
     display: flex;
 
