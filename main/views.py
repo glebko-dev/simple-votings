@@ -21,6 +21,8 @@ def index(request):
 
         context["votings"] = result_votings
 
+    context["page_title"] = "Главная"
+
     response = render(request, "index.html", context=context)
 
     return response
@@ -53,15 +55,24 @@ def get_base_context(request):
 
 
 def get_login_page(request):
-    return render(request, "login.html", get_base_context(request))
+    context = get_base_context(request)
+    context["page_title"] = "Вход"
+
+    return render(request, "login.html", context)
 
 
 def get_register_page(request):
-    return render(request, "register.html", get_base_context(request))
+    context = get_base_context(request)
+    context["page_title"] = "Регистрация"
+
+    return render(request, "register.html", context)
 
 
 def get_create_voting_page(request):
-    return render(request, "create-voting.html", get_base_context(request))
+    context = get_base_context(request)
+    context["page_title"] = "Создание голосования"
+
+    return render(request, "create-voting.html", context)
 
 
 def get_complaint_page(request):
@@ -69,6 +80,8 @@ def get_complaint_page(request):
 
     context["votings"] = Voting.objects.all()
     context["users"] = User.objects.all()
+
+    context["page_title"] = "Иосифу Виссарионовичу"
 
     return render(request, "complaint.html", context)
 
@@ -97,6 +110,8 @@ def get_complaints_page(request):
     user_complaints, voting_complaints = UserComplaint.objects.all(), VotingComplaint.objects.all()
 
     context["user_complaints"], context["voting_complaints"] = user_complaints, voting_complaints
+
+    context["page_title"] = "Доносы"
 
     return render(request, "complaints.html", context)
 
