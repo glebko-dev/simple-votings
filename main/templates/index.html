@@ -2,7 +2,7 @@
 
 {% block content %}
 
-<div class="active-votings">
+<section class="active-votings">
     {% for voting in votings %}
 
         <section class="active-voting">
@@ -32,27 +32,27 @@
                     <section>
                         {% for option in voting.options.all %}
 
-                        <div>
-                            {% if voting.type == 0 %}
+                            <div>
+                                {% if voting.type == 0 %}
 
-                                <input type="radio" name="option_id" value="{{ option.id }}" id="{{ option.id }}">{{ option.text }}<br><br>
-                                
-                                <section class="stat">
-                                    <p>{{ option.percentage }}%</p>
-                                    <progress value="{{ option.percentage }}" max="100"></progress>
-                                </section>
+                                    <input type="radio" name="option_id" value="{{ option.id }}" id="{{ option.id }}">{{ option.text }}<br><br>
 
-                            {% else %}
+                                    <section class="stat">
+                                        <p>{{ option.percentage }}%</p>
+                                        <progress value="{{ option.percentage }}" max="100"></progress>
+                                    </section>
 
-                                <input type="checkbox" name="option_id" value="{{ option.id }}" id="{{ option.id }}">{{ option.text }}<br>
+                                {% else %}
 
-                                <section class="stat">
-                                    <p>{{ option.percentage }}%</p>
-                                    <progress value="{{ option.percentage }}" max="100"></progress>
-                                </section>
+                                    <input type="checkbox" name="option_id" value="{{ option.id }}" id="{{ option.id }}">{{ option.text }}<br>
 
-                            {% endif %}
-                        </div>
+                                    <section class="stat">
+                                        <p>{{ option.percentage }}%</p>
+                                        <progress value="{{ option.percentage }}" max="100"></progress>
+                                    </section>
+
+                                {% endif %}
+                            </div>
 
                         {% endfor %}
                     </section>
@@ -62,11 +62,33 @@
                     <br><br>
                 </form>
             </main>
+
+            <h4>Автор:</h4>
             <footer class="voting-footer">
                 <p>{{ voting.username }}</p>
-
                 <p>id={{ voting.id }}</p>
             </footer>
+
+            {% if voting.anon == 1 %}
+                <br>
+                <h4>Проголосовавшие:</h4>
+                <section class="users-sec">
+                    {% for user in voting.voted_users.all %}
+                        <p>{{ user.name }}:</p>
+
+                        {% for option in voting.options.all %}
+                            {% if option in user.voted_options.all %}
+                                <p>{{ option.text }}</p>
+                            {% endif %}
+                        {% endfor %}
+
+                        <br>
+                    {% empty %}
+                        <p>Никто не проголосовал</p>
+                    {% endfor %}
+                </section>
+            {% endif %}
+
         </section>
 
     {% empty %}
@@ -74,6 +96,6 @@
         <h1>Нет доступных голосований</h1>
 
     {% endfor %}
-</div>
+</section>
 
 {% endblock %}

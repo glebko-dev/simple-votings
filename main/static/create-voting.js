@@ -16,6 +16,7 @@ let options = [];
 let optionsCnt = 0;
 
 let type;
+let type_anon;
 
 addOption.addEventListener("click", function() {
     if (optionsCnt == 0) {
@@ -24,9 +25,13 @@ addOption.addEventListener("click", function() {
         type = Number(!radioChooseType[0].checked);
     }
 
+    let anonChooseType = document.getElementsByName("type_anon");
+
+    type_anon = Number(!anonChooseType[0].checked);
+
     let optionDiv = document.createElement("div");
     let option = document.createElement("input");
-    
+
     option.name = "options";
     option.value = `${optionsCnt}`;
     option.type = "radio";
@@ -83,7 +88,9 @@ sendButton.addEventListener("click", function() {
             console.log("OK");
     }
 
-    const data = JSON.stringify({"name": titleInput.value, "desc": labelInput.value, "type": type, "options": options});
+    console.log(type_anon);
+
+    const data = JSON.stringify({"name": titleInput.value, "desc": labelInput.value, "type_anon": type_anon, "type": type, "options": options});
 
     xhr.send(data);
 });

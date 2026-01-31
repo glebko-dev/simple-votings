@@ -124,6 +124,8 @@ def register(request):
         is_admin = name in admin_list
 
     user = User.objects.create(name=name, email=email, password_hash=sha256(password_1.encode()).hexdigest(), is_admin=is_admin)
+    user.voted_options.set([])
+
     user.save()
 
     return create_session(user.id)
@@ -188,7 +190,7 @@ def create_voting(request):
         new_option = Option.objects.create(type=data["type"], text=option)
         options_for_curr_voting.append(new_option)
 
-    new_voting = Voting.objects.create(name=data["name"], desc=data["desc"], username=username, type=data["type"])
+    new_voting = Voting.objects.create(name=data["name"], desc=data["desc"], username=username, type=data["type"], anon=data["type_anon"])
 
     new_voting.options.set(options_for_curr_voting)
     new_voting.voted_users.set([])
@@ -258,34 +260,71 @@ def vote(request):
         curr_user = get_user(session_id)
 
         if curr_user in voted_users:
-            return redirect(index)
+            if voting.type == 0:
+                option = options[0]
 
-        if voting.type == 0:
-            option = options[0]
+                for old_option in curr_user.voted_options.all():
+                    if old_option in voting.options.all():
+                        old_option.count -= 1
+                        old_option.save()
 
-            option.count += 1
-            option.save()
+                        curr_user.voted_options.remove(old_option)
 
-            voting.common_count += 1
-            voting.save()
-            
-            for voting_option in voting.options.all():
-                voting_option.percentage = int(voting_option.count / voting.common_count * 100) if voting.common_count != 0 else 0
-                voting_option.save()
+                curr_user.voted_options.add(option)
 
-        elif voting.type == 1:
-            for option in options:
                 option.count += 1
                 option.save()
 
-            voting.common_count += 1
-            voting.save()
+            elif voting.type == 1:
+                old_options = []
 
-            for option in voting.options.all():
-                option.percentage = int(option.count / voting.common_count * 100) if voting.common_count != 0 else 0
+                for old_option in curr_user.voted_options.all():
+                    if old_option in voting.options.all():
+                        if old_option not in options:
+                            curr_user.voted_options.remove(old_option)
+
+                            old_option.count -= 1
+                            old_option.save()
+                        
+                        else:
+                            old_options.append(old_option)
+
+                for option in options:
+                    if option in old_options:
+                        continue
+
+                    curr_user.voted_options.add(option)
+
+                    option.count += 1
+                    option.save()
+
+        else:
+            if voting.type == 0:
+                option = options[0]
+
+                curr_user.voted_options.add(option)
+
+                option.count += 1
                 option.save()
 
-        voting.voted_users.add(curr_user)
+                voting.common_count += 1
+                voting.save()
+
+            elif voting.type == 1:
+                for option in options:
+                    curr_user.voted_options.add(option)
+
+                    option.count += 1
+                    option.save()
+
+                voting.common_count += 1
+                voting.save()
+
+            voting.voted_users.add(curr_user)
+
+    for voting_option in voting.options.all():
+        voting_option.percentage = int(voting_option.count / voting.common_count * 100) if voting.common_count != 0 else 0
+        voting_option.save()
 
     return redirect(index)
 

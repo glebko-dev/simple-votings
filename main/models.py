@@ -1,15 +1,6 @@
 from django.db.models import *
 
 
-class User(Model):
-    name = CharField(max_length=100, default="")
-    password_hash = CharField(max_length=256, default="")
-
-    email = EmailField(max_length=100, default="")
-
-    is_admin = BooleanField(default=False)
-
-
 class Option(Model):
     text = CharField(max_length=100, default="")
     type = IntegerField(default=0)
@@ -18,9 +9,22 @@ class Option(Model):
     percentage = IntegerField(default=0)
 
 
+class User(Model):
+    name = CharField(max_length=100, default="")
+    password_hash = CharField(max_length=256, default="")
+
+    email = EmailField(max_length=100, default="")
+
+    voted_options = ManyToManyField(Option)
+
+    is_admin = BooleanField(default=False)
+
+
 class Voting(Model):
     name = CharField(max_length=100, default="")
     desc = CharField(max_length=250, default="")
+
+    anon = IntegerField(default=0)
 
     username = CharField(max_length=100, default="")
     voted_users = ManyToManyField(User)
