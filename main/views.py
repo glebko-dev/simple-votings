@@ -3,7 +3,7 @@ from django.http import JsonResponse
 
 from secrets import token_hex
 from hashlib import sha256
-from json import load, loads, dumps
+from json import load, loads
 
 from main.models import *
 
@@ -150,7 +150,7 @@ def register(request):
 
     is_admin = False
 
-    with open("main\\data\\admin_list.json", "r") as file:
+    with open("main/data/admin_list.json", "r") as file:
         admin_list = load(file)
 
         is_admin = name in admin_list
