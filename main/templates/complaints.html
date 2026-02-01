@@ -2,7 +2,7 @@
 
 {% block content %}
 
-<div class="active-votings">
+<section class="active-complaints">
     <h1>Доносы на пользователей:</h1>
     {% for complaint in user_complaints %}
 
@@ -11,14 +11,25 @@
                 <h2>Пользователь: {{ complaint.user.name }}</h2>
                 <br>
                 <h3>Сообщение: {{ complaint.text }}</h3>
+            </header>
 
+            <main>
                 <form method="post" action="delete_user">
                     {% csrf_token %}
-
+    
                     <input type="hidden" name="user_id" value="{{ complaint.user.id }}">
                     <input type="submit" value="Удалить пользователя">
                 </form>
-            </header>
+    
+                <br>
+    
+                <form method="post" action="delete_user_complaint">
+                    {% csrf_token %}
+    
+                    <input type="hidden" name="complaint_id" value="{{ complaint.id }}">
+                    <input type="submit" value="Удалить донос">
+                </form>
+            </main>
         </section>
 
     {% empty %}
@@ -37,14 +48,25 @@
                 <h2>Голосование: {{ complaint.voting.name }}</h2>
                 <br>
                 <h3>Сообщение: {{ complaint.text }}</h3>
-
-                <form method="post" action="delete_voting">
-                    {% csrf_token %}
-
-                    <input type="hidden" name="voting_id" value="{{ complaint.voting.id }}">
-                    <input type="submit" value="Удалить голосование">
-                </form>
             </header>
+            
+            <main>
+                <form method="post" action="delete_voting">
+                        {% csrf_token %}
+    
+                        <input type="hidden" name="complaint_id" value="{{ complaint.id }}">
+                        <input type="submit" value="Удалить голосование">
+                    </form>
+    
+                    <br>
+    
+                <form method="post" action="delete_voting_complaint">
+                    {% csrf_token %}
+                
+                    <input type="hidden" name="complaint_id" value="{{ complaint.id }}">
+                    <input type="submit" value="Удалить донос">
+                </form>
+            </main>
         </section>
 
     {% empty %}
@@ -52,6 +74,6 @@
         <h1>Нет доносов на голосования</h1>
 
     {% endfor %}
-</div>
+</section>
 
 {% endblock %}

@@ -37,5 +37,7 @@ urlpatterns = [
     path('complaints_page', get_complaints_page, name='get_complaints_page'),
     path('complaint', complaint, name='complaint'),
     path('delete_user', delete_user_by_complaint, name='delete_user_by_complaint'),
-    path('delete_voting', delete_voting_by_complaint, name='delete_voting_by_complaint')
+    path('delete_voting', delete_voting_by_complaint, name='delete_voting_by_complaint'),
+    path('delete_user_complaint', delete_user_complaint, name='delete_user_complaint'),
+    path('delete_voting_complaint', delete_voting_complaint, name='delete_voting_complaint')
 ]

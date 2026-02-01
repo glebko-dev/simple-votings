@@ -389,3 +389,31 @@ def complaint(request):
         UserComplaint.objects.create(text=text, user=user)
 
     return redirect(get_complaint_page)
+
+
+def delete_user_complaint(request):
+    complaint_id = request.POST.get("complaint_id")
+
+    if complaint_id is None:
+        return redirect(get_complaints_page)
+
+    complaint = UserComplaint.objects.filter(id=complaint_id).first()
+
+    if complaint is not None:
+        complaint.delete()
+
+    return redirect(get_complaints_page)
+
+
+def delete_voting_complaint(request):
+    complaint_id = request.POST.get("complaint_id")
+
+    if complaint_id is None:
+        return redirect(get_complaints_page)
+
+    complaint = VotingComplaint.objects.filter(id=complaint_id).first()
+
+    if complaint is not None:
+        complaint.delete()
+
+    return redirect(get_complaints_page)
