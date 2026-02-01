@@ -20,7 +20,7 @@
             <a href="{% url 'index' %}"><h1>Simple votings</h1></a>
 
             {% if logined_user is not None %}
-                <h1>({{ logined_user.name }})</h1>
+                <h1>{{ logined_user.name }}</h1>
             {% else %}
                 <h1>(Anonymous)</h1>
             {% endif %}

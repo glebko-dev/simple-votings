@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block content %}
 
@@ -61,9 +62,46 @@
 
                     <br><br>
                 </form>
+
+                <section>
+                    <section class="comments-header-section">
+                        <h4>Комментарии</h4>
+                        <img src="{% static 'img/arrow.png' %}" alt="Развернуть" class="comments-arrow">
+                    </section>
+
+                    <form action="add_comment" method="post" class="send-comment-form">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="voting_id" value="{{ voting.id }}">
+                        <input type="text" name="comment_text" placeholder="Введите текст комментария">
+
+                        <input type="submit" value="Оставить комментарий">
+                    </form>
+                </section>
+
+                <br>
+
+                <section class="comments-section" style="display: none;">
+                    {% for comment in voting.comments.all %}
+                        <div class="comment">
+                            {% if comment.author is not None %}
+                                <h4>{{ comment.author.name }}:</h4>
+                            {% else %}
+                                <h4>Anonymous:</h4>
+                            {% endif %}
+
+                            <p>{{ comment.message }}</p>
+                        </div>
+                    {% empty %}
+                        <p>Комментариев пока нет</p>
+                    {% endfor %}
+                </section>
             </main>
 
+            <br>
+
             <h4>Автор:</h4>
+
             <footer class="voting-footer">
                 <p>{{ voting.username }}</p>
                 <p>id={{ voting.id }}</p>
@@ -74,18 +112,16 @@
                 <h4>Проголосовавшие:</h4>
                 <section class="users-sec">
                     {% for user in voting.voted_users.all %}
-                        <p>{{ user.name }}:</p>
-
                         {% for option in voting.options.all %}
                             {% if option in user.voted_options.all %}
                                 <p>{{ option.text }}</p>
                             {% endif %}
                         {% endfor %}
 
-                        <br>
                     {% empty %}
                         <p>Никто не проголосовал</p>
                     {% endfor %}
+                    <br>
                 </section>
             {% endif %}
 
@@ -99,3 +135,9 @@
 </section>
 
 {% endblock %}
+
+{% block js %}
+
+<script src="{% static 'main.js' %}"></script>
+
+{% endblock js %}

@@ -20,6 +20,11 @@ class User(Model):
     is_admin = BooleanField(default=False)
 
 
+class Message(Model):
+    author = ForeignKey(User, on_delete=SET_NULL, null=True)
+    message = CharField(max_length=250)
+
+
 class Voting(Model):
     name = CharField(max_length=100, default="")
     desc = CharField(max_length=250, default="")
@@ -33,6 +38,8 @@ class Voting(Model):
 
     type = IntegerField(default=0)
     options = ManyToManyField(Option)
+
+    comments = ManyToManyField(Message)
 
 
 class ActiveSession(Model):

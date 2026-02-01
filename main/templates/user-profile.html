@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>{{ logined_user.name }}</h1>
+
+<br>
+
+<h2>Роль: {% if logined_user.isadmin %} администратор {% else %} пользователь {% endif %}</h2>
+
+{% endblock %}

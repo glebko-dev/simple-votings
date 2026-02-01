@@ -1,19 +1,3 @@
-"""
-URL configuration for simple_votings project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.1/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
 from django.contrib import admin
 from django.urls import path
 
@@ -39,5 +23,8 @@ urlpatterns = [
     path('delete_user', delete_user_by_complaint, name='delete_user_by_complaint'),
     path('delete_voting', delete_voting_by_complaint, name='delete_voting_by_complaint'),
     path('delete_user_complaint', delete_user_complaint, name='delete_user_complaint'),
-    path('delete_voting_complaint', delete_voting_complaint, name='delete_voting_complaint')
+    path('delete_voting_complaint', delete_voting_complaint, name='delete_voting_complaint'),
+    path('add_comment', add_comment, name='add_comment'),
+    path('get_comments_json', get_comments_json, name='get_comments_json'),
+    path('user_profile', get_user_profile_page, name='get_user_profile_page'),
 ]

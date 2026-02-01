@@ -103,3 +103,39 @@ a
 
     justify-content: space-between;
 }
+
+.comments-header-section
+{
+    display: flex;
+}
+
+.comments-arrow
+{
+    width: 25px;
+    height: 25px;
+
+    transition: 0.5s;
+
+    transform: rotate(180deg);
+
+    cursor: pointer;
+}
+
+.comments-arrow-rotate
+{
+    transform: rotate(0);
+}
+
+.comment
+{
+    margin-bottom: 5px;
+
+    display: flex;
+}
+
+.send-comment-form
+{
+    width: 350px;
+
+    display: flex;
+}

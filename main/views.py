@@ -1,8 +1,11 @@
 from django.shortcuts import render, redirect
-from main.models import *
+from django.http import JsonResponse
+
 from secrets import token_hex
 from hashlib import sha256
-from json import load, loads
+from json import load, loads, dumps
+
+from main.models import *
 
 
 def index(request):
@@ -116,6 +119,20 @@ def get_complaints_page(request):
     return render(request, "complaints.html", context)
 
 
+def get_user_profile_page(request):
+    user_id = request.GET.get("user_id")
+    user = User.objects.filter(id=user_id).first()
+
+    if user is None:
+        return redirect(index)
+    
+    context = get_base_context(request)
+
+    context["logined_user"] = user
+
+    return render(request, "user-profile.html", context)
+
+
 def register(request):
     name, password_1, password_2 = request.POST.get("login_val"), request.POST.get("password_val"), request.POST.get("password2_val")
     email = request.POST.get("email_val")
@@ -209,6 +226,7 @@ def create_voting(request):
 
     new_voting.options.set(options_for_curr_voting)
     new_voting.voted_users.set([])
+    new_voting.comments.set([])
 
     return redirect(index)
 
@@ -417,3 +435,41 @@ def delete_voting_complaint(request):
         complaint.delete()
 
     return redirect(get_complaints_page)
+
+
+def add_comment(request):
+    session_id = request.COOKIES.get("session_id")
+    
+    voting_id = request.POST.get("voting_id")
+    text = request.POST.get("comment_text")
+
+    user = get_user(session_id)
+
+    if voting_id is None or text is None:
+        return redirect(index)
+    
+    new_comment = Message.objects.create(author=user, message=text)
+    new_comment.save()
+
+    voting = Voting.objects.filter(id=voting_id).first()
+    voting.comments.add(new_comment)
+
+    return redirect(index)
+
+
+def get_comments_json(request):
+    comments = dict()
+    votings = Voting.objects.all()
+
+    for voting in votings:
+        comments[voting.id] = []
+
+        for comment in voting.comments.all():
+            if comment.author is not None:
+                author_name = comment.author.name
+            else:
+                author_name = "Anonymous"
+
+            comments[voting.id].append([author_name, comment.message])
+
+    return JsonResponse(comments)
