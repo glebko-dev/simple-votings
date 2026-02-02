@@ -26,5 +26,5 @@ urlpatterns = [
     path('delete_voting_complaint', delete_voting_complaint, name='delete_voting_complaint'),
     path('add_comment', add_comment, name='add_comment'),
     path('get_comments_json', get_comments_json, name='get_comments_json'),
-    path('user_profile', get_user_profile_page, name='get_user_profile_page'),
+    path('user_profile', get_user_profile_page, name='get_user_profile_page')
 ]

@@ -8,6 +8,8 @@ let sendButton = document.getElementById("sendButton");
 
 let optionsSec = document.getElementById("options_section");
 let chooseTypeSec = document.getElementById("chooseTypeSec");
+let radioChooseType = document.getElementsByName("type");
+let anonChooseType = document.getElementsByName("type_anon");
 
 let addOption = document.getElementById("addOption");
 let delOption = document.getElementById("delOption");
@@ -15,19 +17,19 @@ let delOption = document.getElementById("delOption");
 let options = [];
 let optionsCnt = 0;
 
-let type;
-let type_anon;
+let type = 0;
+let typeAnon = 0;
+
+radioChooseType[0].addEventListener("change", function() {
+    type = Number(!radioChooseType[0].checked);
+});
+
+radioChooseType[1].addEventListener("change", function() {
+    type = Number(!radioChooseType[0].checked);
+});
 
 addOption.addEventListener("click", function() {
-    if (optionsCnt == 0) {
-        let radioChooseType = document.getElementsByName("type");
-
-        type = Number(!radioChooseType[0].checked);
-    }
-
-    let anonChooseType = document.getElementsByName("type_anon");
-
-    type_anon = Number(!anonChooseType[0].checked);
+    console.log(radioChooseType[0], radioChooseType[1]);
 
     let optionDiv = document.createElement("div");
     let option = document.createElement("input");
@@ -88,9 +90,7 @@ sendButton.addEventListener("click", function() {
             console.log("OK");
     }
 
-    console.log(type_anon);
-
-    const data = JSON.stringify({"name": titleInput.value, "desc": labelInput.value, "type_anon": type_anon, "type": type, "options": options});
+    const data = JSON.stringify({"name": titleInput.value, "desc": labelInput.value, "type_anon": typeAnon, "type": type, "options": options});
 
     xhr.send(data);
 });
